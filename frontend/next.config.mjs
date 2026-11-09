@@ -36,6 +36,8 @@ const securityHeaders = [
 const nextConfig = {
   output: "standalone",
   images: {
+    contentDispositionType: "inline",
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "api.irraya.com" },
@@ -44,6 +46,15 @@ const nextConfig = {
   },
   async headers() {
     return [
+      {
+        source: "/(images|logo.png)(.*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
       {
         source: "/(.*)",
         headers: securityHeaders,

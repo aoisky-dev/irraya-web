@@ -97,6 +97,8 @@ services:
       - "traefik.http.services.frontend.loadbalancer.server.port=3000"
     depends_on:
       - backend
+    volumes:
+      - frontend_cache:/app/.next/cache
     init: true
     security_opt:
       - no-new-privileges:true
@@ -105,3 +107,4 @@ volumes:
   redis_data:
   postgres_data:
   backend_uploads:
+  frontend_cache:

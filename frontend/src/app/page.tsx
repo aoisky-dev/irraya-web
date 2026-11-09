@@ -74,8 +74,10 @@ export default async function HomePage() {
           src="/images/banner.jpg"
           alt="Irraya Fashion Banner"
           fill
-          style={{ objectFit: "cover", objectPosition: "center 25%", zIndex: 0 }}
+          sizes="100vw"
+          unoptimized
           priority
+          style={{ objectFit: "cover", objectPosition: "center 25%", zIndex: 0 }}
         />
         <div style={{ position: "absolute", inset: 0, background: "rgba(0, 0, 0, 0.35)", zIndex: 0 }} />
 

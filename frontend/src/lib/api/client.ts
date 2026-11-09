@@ -17,6 +17,7 @@ export function setUnauthorizedHandler(fn: () => void): void {
 export async function medusaRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${config.medusaBaseUrl}${path}`, {
     ...init,
+    signal: init?.signal ?? AbortSignal.timeout(10000),
     headers: {
       "Content-Type": "application/json",
       ...(config.medusaPublishableApiKey

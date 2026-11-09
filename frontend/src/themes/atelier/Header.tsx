@@ -176,7 +176,7 @@ export function Header() {
 
             {/* Centre brand */}
             <Link href="/" className="brand-logo" aria-label="Irraya Fashion Home">
-              <Image src="/logo.png" alt="Irraya Logo" width={140} height={44} priority style={{ objectFit: 'contain' }} />
+              <Image src="/logo.png" alt="Irraya Logo" width={140} height={44} priority unoptimized style={{ objectFit: 'contain' }} />
             </Link>
 
             {/* Right actions */}
