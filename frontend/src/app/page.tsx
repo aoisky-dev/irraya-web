@@ -305,7 +305,9 @@ export default async function HomePage() {
               lineHeight: 1.6,
             }}
           >
-            Join our private circle for early access to limited capsule releases, mindful styling notes, and an exclusive welcome gift.
+            Join our private circle for early access to limited capsule releases, mindful styling notes, and use code{" "}
+            <strong style={{ color: "#d4a373", letterSpacing: "0.08em" }}>FIRST10</strong>{" "}
+            at checkout for 10% off your first order.
           </p>
           <NewsletterForm />
           <span
