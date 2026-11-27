@@ -3,6 +3,7 @@ import { rateLimit } from "express-rate-limit"
 import fs from "fs"
 import path from "path"
 import { getSaleUnitPrice } from "../lib/sale-pricing"
+import { validateFirstOrderPromoForRequest } from "../lib/promo-eligibility"
 
 // ---------------------------------------------------------------------------
 // Rate limiters for auth/OTP endpoints
@@ -48,6 +49,56 @@ export default defineMiddlewares({
             }
           } catch {
             // Never block the cart on sale-pricing errors
+          }
+          next()
+        },
+      ],
+    },
+
+    // ---------------------------------------------------------------------------
+    // First-order coupon guard (FIRST10): block applying or completing with FIRST10
+    // if the customer/email already has at least one delivered order.
+    // ---------------------------------------------------------------------------
+    {
+      matcher: "/store/carts/:id/promotions",
+      method: "POST",
+      middlewares: [
+        async (req: any, res: any, next: () => void) => {
+          try {
+            const emailHeader = req.headers?.["x-customer-email"]
+            const result = await validateFirstOrderPromoForRequest({
+              cartId: req.params?.id || req.params?.cartId,
+              promoCodes: req.body?.promo_codes,
+              authHeader: req.headers?.authorization,
+              emailOverride: typeof emailHeader === "string" ? emailHeader : null,
+            })
+            if (!result.allowed) {
+              res.status(400).json({ message: result.message })
+              return
+            }
+          } catch (err) {
+            console.error("[promo-eligibility] Failed to validate promo eligibility:", err)
+          }
+          next()
+        },
+      ],
+    },
+    {
+      matcher: "/store/carts/:id/complete",
+      method: "POST",
+      middlewares: [
+        async (req: any, res: any, next: () => void) => {
+          try {
+            const result = await validateFirstOrderPromoForRequest({
+              cartId: req.params?.id || req.params?.cartId,
+              authHeader: req.headers?.authorization,
+            })
+            if (!result.allowed) {
+              res.status(400).json({ message: result.message })
+              return
+            }
+          } catch (err) {
+            console.error("[promo-eligibility] Failed to validate cart completion:", err)
           }
           next()
         },

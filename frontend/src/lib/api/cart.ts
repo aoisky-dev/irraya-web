@@ -47,9 +47,18 @@ export async function updateItemQuantity(
   return mapMedusaCart(response.cart ?? response.parent);
 }
 
-export async function applyPromoCode(cartId: string, code: string): Promise<Cart> {
+export async function applyPromoCode(
+  cartId: string,
+  code: string,
+  options?: { token?: string; email?: string }
+): Promise<Cart> {
+  const headers: Record<string, string> = {};
+  if (options?.token) headers.Authorization = `Bearer ${options.token}`;
+  if (options?.email) headers["x-customer-email"] = options.email;
+
   const response = await medusaRequest<{ cart?: unknown; parent?: unknown }>(`/store/carts/${cartId}/promotions`, {
     method: "POST",
+    headers,
     body: JSON.stringify({ promo_codes: [code] })
   });
   return mapMedusaCart(response.cart ?? response.parent);

@@ -485,9 +485,9 @@ function CheckoutContent() {
     setPromoError("");
     setPromoLoading(true);
     try {
-      await applyPromo(promoCode.trim());
-    } catch {
-      setPromoError("Invalid or expired promo code.");
+      await applyPromo(promoCode.trim(), form.email.trim() || undefined);
+    } catch (err: any) {
+      setPromoError(err?.message || "Invalid or expired promo code.");
     } finally {
       setPromoLoading(false);
     }

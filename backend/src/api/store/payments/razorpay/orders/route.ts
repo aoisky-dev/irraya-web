@@ -8,6 +8,7 @@ import {
   normalizeRazorpayCurrency
 } from "../../../../../lib/razorpay"
 import { upsertRazorpayPaymentReference } from "../../../../../lib/razorpay-payment-references"
+import { validateFirstOrderPromoForRequest } from "../../../../../lib/promo-eligibility"
 
 type CreateRazorpayOrderBody = {
   cart_id?: unknown
@@ -42,6 +43,16 @@ export async function POST(req: MedusaRequest<CreateRazorpayOrderBody>, res: Med
     const customerName = normalizeString(customer.name)
     const customerEmail = normalizeString(customer.email)
     const customerContact = normalizeString(customer.contact)
+
+    const promoCheck = await validateFirstOrderPromoForRequest({
+      cartId,
+      authHeader: req.headers.authorization,
+      emailOverride: customerEmail || null,
+    })
+    if (!promoCheck.allowed) {
+      res.status(400).json({ message: promoCheck.message })
+      return
+    }
 
     if (customerName) notes.customer_name = customerName
     if (customerEmail) notes.customer_email = customerEmail

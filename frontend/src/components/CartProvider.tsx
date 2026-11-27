@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from "react";
 import type { Cart, CartItem } from "@/lib/types";
 import { getCart, createCart, addItemToCart, removeItemFromCart, updateItemQuantity, applyPromoCode, removePromoCode } from "@/lib/api/cart";
+import { useAuth } from "@/components/AuthProvider";
 
 /** Extra display info stored client-side alongside the API cart */
 interface CartItemMeta {
@@ -26,7 +27,7 @@ interface CartContextType {
   ) => Promise<void>;
   removeItem: (itemId: string) => Promise<void>;
   updateQuantity: (itemId: string, quantity: number) => Promise<void>;
-  applyPromo: (code: string) => Promise<void>;
+  applyPromo: (code: string, email?: string) => Promise<void>;
   removePromo: (code: string) => Promise<void>;
   clearCart: () => void;
 }
@@ -53,6 +54,7 @@ function saveMeta(meta: Map<string, CartItemMeta>) {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { token } = useAuth();
   const [cart, setCart] = useState<Cart | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [itemMeta, setItemMeta] = useState<Map<string, CartItemMeta>>(new Map());
@@ -135,17 +137,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const applyPromo = useCallback(
-    async (code: string) => {
+    async (code: string, email?: string) => {
       if (!cart) return;
       try {
-        const updatedCart = await applyPromoCode(cart.id, code);
+        const updatedCart = await applyPromoCode(cart.id, code, {
+          token: token ?? undefined,
+          email,
+        });
         setCart(updatedCart);
       } catch (error) {
         console.error("Failed to apply promo:", error);
         throw error;
       }
     },
-    [cart]
+    [cart, token]
   );
 
   const removePromo = useCallback(
