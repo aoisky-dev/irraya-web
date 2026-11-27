@@ -6,6 +6,7 @@ import type { SaleConfig } from "@/lib/api/sale";
 
 const DEFAULT_MESSAGES = [
   "Free shipping on all orders",
+  "Flat 10% off on your first order · Use code FIRST10",
   "New collection now live",
   "Handcrafted with care · Made to last",
 ];
@@ -51,6 +52,8 @@ export function AnnouncementBar() {
     const messages = [
       `🔥 ${name} — ${label}`,
       endMsg,
+      "Free shipping on all orders",
+      "Flat 10% off on your first order · Use code FIRST10",
       `${label} · No code needed`,
       `🛍️ ${name} · Prices already reduced`,
     ];
