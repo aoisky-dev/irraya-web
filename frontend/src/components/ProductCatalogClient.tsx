@@ -250,7 +250,7 @@ export function ProductCatalogClient({ initialProducts = [] }: { initialProducts
         
         {/* Main Content Area */}
         <div style={{ flexGrow: 1 }}>
-          <div className="filter-bar" ref={filterRef} style={{ marginTop: 0, position: "relative" }}>
+          <div className="filter-bar filter-bar--catalog" ref={filterRef} style={{ marginTop: 0, position: "relative" }}>
             <div className="results-count" style={{ margin: 0, display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
               <button 
                 type="button"
@@ -408,11 +408,11 @@ export function ProductCatalogClient({ initialProducts = [] }: { initialProducts
                 </div>
               </div>
 
-              <span>{isLoading ? "Loading..." : `${sortedProducts.length} ${sortedProducts.length === 1 ? "product" : "products"}`}</span>
+              <span className="filter-results-text">{isLoading ? "Loading..." : `${sortedProducts.length} ${sortedProducts.length === 1 ? "product" : "products"}`}</span>
             </div>
             
-            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap", flex: "1 1 auto", justifyContent: "flex-end" }}>
-              <div style={{ position: "relative", minWidth: "180px", maxWidth: "260px", flex: "1 1 auto" }}>
+            <div className="filter-controls-right">
+              <div className="filter-search-wrap">
                 <input
                   type="search"
                   placeholder="Search products..."
