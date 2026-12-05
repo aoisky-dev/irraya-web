@@ -63,6 +63,12 @@ services:
       - no-new-privileges:true
     volumes:
       - backend_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "node -e 'fetch(\"http://localhost:9000/health\").then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))'"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
 
   nginx:
     image: nginx:alpine
@@ -96,7 +102,8 @@ services:
       - "traefik.http.routers.frontend.tls.certresolver=letsencrypt"
       - "traefik.http.services.frontend.loadbalancer.server.port=3000"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     volumes:
       - frontend_cache:/app/.next/cache
     init: true
