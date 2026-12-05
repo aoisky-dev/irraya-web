@@ -325,14 +325,14 @@ export function ProductCatalogClient({ initialProducts = [] }: { initialProducts
                     <h3 style={{ fontSize: "0.95rem", fontWeight: 600, marginBottom: "var(--space-sm)" }}>Category</h3>
                     <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
                       {[{ value: "all", count: products.length }, ...facets.categories].map((cat) => (
-                        <label key={cat.value} style={{ display: "flex", gap: "0.5rem", cursor: "pointer", textTransform: "capitalize", fontSize: "0.9rem" }}>
+                        <label key={cat.value} style={{ display: "flex", alignItems: "center", gap: "0.6rem", cursor: "pointer", textTransform: "capitalize", fontSize: "0.9rem", minHeight: "28px" }}>
                           <input
                             type="radio"
                             name="category"
                             checked={activeCategory === cat.value.toLowerCase()}
                             onChange={() => updateQuery({ category: cat.value.toLowerCase() })}
                           />
-                          {cat.value} <span className="text-muted">({cat.count})</span>
+                          <span>{cat.value} <span className="text-muted">({cat.count})</span></span>
                         </label>
                       ))}
                     </div>
@@ -387,13 +387,13 @@ export function ProductCatalogClient({ initialProducts = [] }: { initialProducts
                   </div>
 
                   {/* In Stock Only */}
-                  <label style={{ display: "flex", gap: "0.5rem", cursor: "pointer", alignItems: "center", fontSize: "0.9rem" }}>
+                  <label style={{ display: "flex", gap: "0.6rem", cursor: "pointer", alignItems: "center", fontSize: "0.9rem", minHeight: "32px" }}>
                     <input
                       type="checkbox"
                       checked={inStockOnly}
                       onChange={(e) => updateQuery({ stock: e.target.checked ? "in" : null })}
                     />
-                    In stock only
+                    <span>In stock only</span>
                   </label>
                 </div>
 
