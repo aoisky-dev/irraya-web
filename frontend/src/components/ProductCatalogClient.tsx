@@ -117,7 +117,17 @@ export function ProductCatalogClient({ initialProducts = [] }: { initialProducts
 
   const [sortBy, setSortBy] = useState<CatalogSortOption>("newest");
   const [showFilters, setShowFilters] = useState(false);
+  const [showSortSheet, setShowSortSheet] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
+
+  const sortOptions: { value: CatalogSortOption; label: string }[] = [
+    { value: "newest", label: "Newest" },
+    { value: "popular", label: "Most Popular" },
+    { value: "rating", label: "Top Rated" },
+    { value: "price-asc", label: "Price: Low → High" },
+    { value: "price-desc", label: "Price: High → Low" },
+  ];
+  const activeSortLabel = sortOptions.find((o) => o.value === sortBy)?.label ?? "Newest";
 
   // Active filter count calculation
   const activeFilterCount = useMemo(() => {
@@ -132,14 +142,14 @@ export function ProductCatalogClient({ initialProducts = [] }: { initialProducts
 
   // Lock mobile body scroll when bottom sheet is open
   useEffect(() => {
-    if (showFilters && typeof window !== "undefined" && window.innerWidth <= 991) {
+    if ((showFilters || showSortSheet) && typeof window !== "undefined" && window.innerWidth <= 991) {
       const originalOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
       return () => {
         document.body.style.overflow = originalOverflow;
       };
     }
-  }, [showFilters]);
+  }, [showFilters, showSortSheet]);
 
   // Desktop click-outside handler
   useEffect(() => {
@@ -239,10 +249,13 @@ export function ProductCatalogClient({ initialProducts = [] }: { initialProducts
         Browse our curated collection of premium fashion essentials.
       </p>
 
-      {/* Backdrop for mobile bottom sheet */}
+      {/* Backdrop for mobile bottom sheets */}
       <div
-        className={`filter-sheet-backdrop${showFilters ? " open" : ""}`}
-        onClick={() => setShowFilters(false)}
+        className={`filter-sheet-backdrop${showFilters || showSortSheet ? " open" : ""}`}
+        onClick={() => {
+          setShowFilters(false);
+          setShowSortSheet(false);
+        }}
         aria-hidden="true"
       />
 
@@ -576,6 +589,106 @@ export function ProductCatalogClient({ initialProducts = [] }: { initialProducts
             </div>
           )}
         </div>
+      </div>
+
+      {/* Mobile Sort By Bottom Sheet */}
+      <div
+        className={`sort-sheet-container${showSortSheet ? " open" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Sort products"
+      >
+        <div className="filter-sheet-grabber" />
+        <div className="filter-sheet-header">
+          <h2>Sort By</h2>
+          <button
+            type="button"
+            className="filter-close-btn"
+            onClick={() => setShowSortSheet(false)}
+            aria-label="Close sort options"
+          >
+            ×
+          </button>
+        </div>
+        <div className="sort-sheet-options">
+          {sortOptions.map((option) => {
+            const isSelected = sortBy === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                className={`sort-sheet-option${isSelected ? " active" : ""}`}
+                onClick={() => {
+                  updateQuery({ sort: option.value });
+                  setShowSortSheet(false);
+                }}
+              >
+                <span>{option.label}</span>
+                {isSelected && <span className="sort-sheet-check" aria-hidden="true">✓</span>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Mobile Sticky Bottom Bar (Nykaa/Myntra style) */}
+      <div className="mobile-catalog-bottom-bar" role="region" aria-label="Sort and filter controls">
+        <button
+          type="button"
+          className="mobile-bottom-bar-btn"
+          onClick={() => {
+            setShowFilters(false);
+            setShowSortSheet((prev) => !prev);
+          }}
+          aria-expanded={showSortSheet}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="15" y2="6" />
+            <line x1="3" y1="12" x2="11" y2="12" />
+            <line x1="3" y1="18" x2="7" y2="18" />
+            <polyline points="17 15 20 18 23 15" />
+            <line x1="20" y1="6" x2="20" y2="18" />
+          </svg>
+          <div className="mobile-bottom-bar-text">
+            <span className="mobile-bottom-bar-title">Sort By</span>
+            <span className="mobile-bottom-bar-sub">{activeSortLabel}</span>
+          </div>
+        </button>
+
+        <div className="mobile-bottom-bar-divider" aria-hidden="true" />
+
+        <button
+          type="button"
+          className={`mobile-bottom-bar-btn${activeFilterCount > 0 ? " is-active" : ""}`}
+          onClick={() => {
+            setShowSortSheet(false);
+            setShowFilters((prev) => !prev);
+          }}
+          aria-expanded={showFilters}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14" />
+            <line x1="4" y1="10" x2="4" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12" y2="3" />
+            <line x1="20" y1="21" x2="20" y2="16" />
+            <line x1="20" y1="12" x2="20" y2="3" />
+            <line x1="1" y1="14" x2="7" y2="14" />
+            <line x1="9" y1="8" x2="15" y2="8" />
+            <line x1="17" y1="16" x2="23" y2="16" />
+          </svg>
+          <div className="mobile-bottom-bar-text">
+            <span className="mobile-bottom-bar-title">
+              Filters
+              {activeFilterCount > 0 && (
+                <span className="filter-badge-count">{activeFilterCount}</span>
+              )}
+            </span>
+            <span className="mobile-bottom-bar-sub">
+              {activeFilterCount > 0 ? `${activeFilterCount} applied` : "Refine"}
+            </span>
+          </div>
+        </button>
       </div>
     </section>
   );
