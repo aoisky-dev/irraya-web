@@ -758,6 +758,25 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
           )}
         </div>
       )}
+      {/* Mobile Sticky Bottom Bar (Add to Cart & Buy Now) */}
+      <div className="mobile-pdp-bottom-bar" role="region" aria-label="Product purchase actions">
+        {selectedVariant ? (
+          <AddToCartButton
+            productId={product.id}
+            variantId={selectedVariant.id}
+            handle={product.handle}
+            title={product.title}
+            image={product.image}
+            size={selectedVariant.size}
+            color={selectedVariant.color}
+            quantity={quantity}
+          />
+        ) : (
+          <button className="btn btn-lg" style={{ flex: 1, opacity: 0.5 }} disabled>
+            Select a variant
+          </button>
+        )}
+      </div>
     </>
   );
 }
