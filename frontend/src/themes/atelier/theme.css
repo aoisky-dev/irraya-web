@@ -1219,6 +1219,15 @@ h1, h2, h3, h4, h5 {
 .scroll-arrow-left  { left: -20px; }
 .scroll-arrow-right { right: -20px; }
 
+@media (max-width: 768px) {
+  .scroll-arrow {
+    width: 34px;
+    height: 34px;
+  }
+  .scroll-arrow-left  { left: 8px; }
+  .scroll-arrow-right { right: 8px; }
+}
+
 /* ─── SCROLLABLE ROW ──────────────────────────────────────── */
 .scroll-row {
   display: flex;
